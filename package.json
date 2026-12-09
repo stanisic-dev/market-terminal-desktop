@@ -1,7 +1,7 @@
 {
   "name": "market-terminal-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A native desktop shell for market-terminal: tray icon, auto-reconnect, saved settings and an always-on-top mini price ticker. Built with Tauri 2.",
   "type": "module",
   "workspaces": [
