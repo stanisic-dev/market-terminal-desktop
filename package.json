@@ -1,0 +1,36 @@
+{
+  "name": "market-terminal-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A native desktop shell for market-terminal: tray icon, auto-reconnect, saved settings and an always-on-top mini price ticker. Built with Tauri 2.",
+  "type": "module",
+  "workspaces": [
+    "ui"
+  ],
+  "scripts": {
+    "dev": "tauri dev",
+    "ui:dev": "npm run dev -w @mtd/ui",
+    "build": "npm run build -w @mtd/ui",
+    "tauri": "tauri",
+    "app:build": "tauri build",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc -p ui/tsconfig.json --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && cargo fmt --all",
+    "e2e": "npm run build && playwright test",
+    "rust:fmt": "cargo fmt --all -- --check",
+    "rust:lint": "cargo clippy --workspace --all-targets -- -D warnings",
+    "rust:test": "cargo test --workspace",
+    "verify": "npm run lint && npm run typecheck && npm run coverage && npm run e2e && npm run rust:fmt && npm run rust:lint && npm run rust:test"
+  },
+  "author": "Stanišić (stanisic-dev)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stanisic-dev/market-terminal-desktop.git"
+  }
+}
