@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Market Terminal",
+  "mainBinaryName": "market-terminal-desktop",
+  "identifier": "dev.stanisic.market-terminal-desktop",
+  "build": {
+    "beforeDevCommand": "npm run ui:dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../ui/dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Market Terminal",
+        "url": "index.html",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 720,
+        "minHeight": 480,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost wss://fstream.binance.com wss://stream.bybit.com",
+        "frame-src": "https: http://localhost:* http://127.0.0.1:*"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Finance",
+    "shortDescription": "Desktop shell for market-terminal",
+    "longDescription": "A native window for the market-terminal web app with a tray icon, auto-reconnect, saved settings and an always-on-top mini price ticker.",
+    "copyright": "© 2026 Stanišić (stanisic-dev) — MIT",
+    "publisher": "Stanišić (stanisic-dev)",
+    "homepage": "https://github.com/stanisic-dev/market-terminal-desktop",
+    "license": "MIT",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "nsis": { "installMode": "currentUser" },
+      "wix": { "language": "en-US" }
+    },
+    "linux": {
+      "appimage": { "bundleMediaFramework": false }
+    }
+  }
+}

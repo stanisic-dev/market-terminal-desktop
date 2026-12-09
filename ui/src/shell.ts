@@ -158,6 +158,7 @@ async function boot(): Promise<void> {
   for (const r of loaded.repairs) toast(`Settings: ${r.message}`, "warn", 6000);
   await bridge.onSettings(applySettings);
   await bridge.onReload(() => loadTerminal(true));
+  await bridge.onOpenSettings(() => !dialog.isOpen && void openSettings());
   await bridge.onConnection((s) => {
     onConnection(s);
     if (s.kind === "online" && !everLoaded) loadTerminal();

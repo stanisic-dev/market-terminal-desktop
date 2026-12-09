@@ -39,6 +39,8 @@ export interface Bridge {
   onConnection(cb: (s: ConnectionState) => void): Promise<UnlistenFn>;
   onSettings(cb: (s: Settings) => void): Promise<UnlistenFn>;
   onReload(cb: () => void): Promise<UnlistenFn>;
+  /** Tray menu → "Settings…". */
+  onOpenSettings(cb: () => void): Promise<UnlistenFn>;
 }
 
 const nativeBridge: Bridge = {
@@ -61,6 +63,7 @@ const nativeBridge: Bridge = {
   onConnection: (cb) => listen<ConnectionState>("connection", (e) => cb(e.payload)),
   onSettings: (cb) => listen<Settings>("settings", (e) => cb(e.payload)),
   onReload: (cb) => listen<null>("reload-terminal", () => cb()),
+  onOpenSettings: (cb) => listen<null>("open-settings", () => cb()),
 };
 
 // ---------------------------------------------------------------- preview (plain browser)
@@ -174,6 +177,7 @@ function createPreviewBridge(): Bridge {
     onConnection: async (cb) => (conn.add(cb), () => conn.delete(cb)),
     onSettings: async (cb) => (sets.add(cb), () => sets.delete(cb)),
     onReload: async (cb) => (reloads.add(cb), () => reloads.delete(cb)),
+    onOpenSettings: async () => () => undefined,
   };
 }
 

@@ -76,8 +76,9 @@ describe("native bridge", () => {
     await b.onConnection((s) => got.push(s));
     await b.onSettings((s) => got.push(s));
     await b.onReload(() => got.push("reload"));
+    await b.onOpenSettings(() => got.push("settings"));
     for (const cb of callbacks.values()) cb({ event: "x", id: 1, payload: "p" });
-    expect(got).toEqual(["p", "p", "reload"]);
+    expect(got).toEqual(["p", "p", "reload", "settings"]);
     await expect(b.saveSettings({} as never)).rejects.toBeInstanceOf(SettingsRejected);
     expect(calls.map((c) => c[0]).filter((c) => !c.startsWith("plugin:"))).toEqual([
       "get_settings",

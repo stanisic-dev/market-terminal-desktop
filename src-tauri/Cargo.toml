@@ -1,0 +1,31 @@
+[package]
+name = "market-terminal-desktop"
+description = "Native desktop shell for market-terminal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+default-run = "market-terminal-desktop"
+
+[lib]
+name = "mtd_app"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+mtd-core = { path = "../crates/mtd-core" }
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-store = "2"
+tauri-plugin-single-instance = "2"
+
+[dev-dependencies]
+tauri = { version = "2", features = ["tray-icon", "test"] }
+
+[lints]
+workspace = true
