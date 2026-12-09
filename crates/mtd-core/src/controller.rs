@@ -8,13 +8,14 @@
 use std::time::Duration;
 
 use crate::monitor::MonitorCmd;
-use crate::settings::{FieldError, Repair, Settings};
+use crate::settings::{FieldError, Repair, Settings, TickerSettings};
 use crate::store::{self, KvStore};
 
 /// Side effects of a settings change.
 pub trait Effects {
-    /// Open (and pin / unpin) or close the mini ticker window.
-    fn ticker(&self, open: bool, always_on_top: bool) -> Result<(), String>;
+    /// Open (sized for its symbols, pinned or not) or close the mini ticker window, following
+    /// `ticker.enabled`.
+    fn ticker(&self, ticker: &TickerSettings) -> Result<(), String>;
     /// Send the new settings to every window and update the tray.
     fn broadcast(&self, settings: &Settings);
     /// Forward a command to the connection monitor.
@@ -56,7 +57,7 @@ impl<S: KvStore, E: Effects> Controller<S, E> {
     /// Apply the loaded settings at start-up.
     pub fn start(&self) -> Result<(), String> {
         if self.settings.ticker.enabled {
-            self.effects.ticker(true, self.settings.ticker.always_on_top)?;
+            self.effects.ticker(&self.settings.ticker)?;
         }
         Ok(())
     }
@@ -103,8 +104,7 @@ impl<S: KvStore, E: Effects> Controller<S, E> {
         if prev.ticker.enabled != next.ticker.enabled
             || (next.ticker.enabled && prev.ticker.always_on_top != next.ticker.always_on_top)
         {
-            self.effects
-                .ticker(next.ticker.enabled, next.ticker.always_on_top)?;
+            self.effects.ticker(&next.ticker)?;
         }
         self.effects.broadcast(&next);
         Ok(next)
@@ -125,7 +125,8 @@ mod tests {
     }
 
     impl Effects for Recorder {
-        fn ticker(&self, open: bool, on_top: bool) -> Result<(), String> {
+        fn ticker(&self, t: &TickerSettings) -> Result<(), String> {
+            let (open, on_top) = (t.enabled, t.always_on_top);
             self.log
                 .borrow_mut()
                 .push(format!("ticker open={open} top={on_top}"));
