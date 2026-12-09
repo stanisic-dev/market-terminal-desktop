@@ -1,0 +1,81 @@
+{
+  "repository": "stanisic-dev/market-terminal-desktop",
+  "labels": [
+    { "name": "shell", "color": "1f6feb", "description": "Main window, frame, status and offline card" },
+    { "name": "offline", "color": "bf4b8a", "description": "Reconnect, backoff and offline behaviour" },
+    { "name": "native", "color": "8957e5", "description": "Tray, windows, OS integration" },
+    { "name": "settings", "color": "d29922", "description": "Settings model, store and dialog" },
+    { "name": "ticker", "color": "2da44e", "description": "Mini ticker window and its feeds" },
+    { "name": "ui", "color": "3fb950", "description": "Look, layout, themes, accessibility" },
+    { "name": "release", "color": "f85149", "description": "Installers, signing, CI release" },
+    { "name": "docs", "color": "6e7681", "description": "README, ADRs, guides" },
+    { "name": "good first issue", "color": "7ee787", "description": "Small and well defined" }
+  ],
+  "milestones": [
+    { "title": "v1.1 — Works offline", "description": "Bundled replay copy, window memory and start at login." },
+    { "title": "v1.2 — Ticker", "description": "Hyperliquid source, price alerts, symbol ordering." },
+    { "title": "v2.0 — Trusted installers", "description": "Code signing, notarisation and auto-update." }
+  ],
+  "issues": [
+    {
+      "title": "Bundle a replay-mode copy of the terminal and show it after a minute offline",
+      "milestone": "v1.1 — Works offline",
+      "labels": ["shell", "offline"],
+      "body": "Ship market-terminal's build with its BTC replay sample inside the app (`ui/public/offline/`). When the monitor has been Offline for 60 s, load it in the frame with `?mode=replay` and keep probing the remote URL."
+    },
+    {
+      "title": "Show the offline copy clearly in the status pill and switch back on recovery",
+      "milestone": "v1.1 — Works offline",
+      "labels": ["shell", "ui"],
+      "body": "New tone for the pill (\"Offline copy · replay\"), and the reload on recovery must swap back to the remote URL."
+    },
+    {
+      "title": "Remember size and position of the main and ticker windows",
+      "milestone": "v1.1 — Works offline",
+      "labels": ["native"],
+      "body": "Use tauri-plugin-window-state or store logical geometry in settings; clamp to the visible monitors on restore."
+    },
+    {
+      "title": "Start at login (off by default)",
+      "milestone": "v1.1 — Works offline",
+      "labels": ["native", "settings"],
+      "body": "tauri-plugin-autostart, a switch in the Window section of settings, works together with Start hidden."
+    },
+    {
+      "title": "Hyperliquid as a third ticker source",
+      "milestone": "v1.2 — Ticker",
+      "labels": ["ticker"],
+      "body": "Subscribe to `allMids` on the public Hyperliquid socket; 24 h change from `metaAndAssetCtxs` prevDayPx. Map BTCUSDT → BTC."
+    },
+    {
+      "title": "Price alerts with OS notifications",
+      "milestone": "v1.2 — Ticker",
+      "labels": ["ticker", "native"],
+      "body": "Above / below alerts per symbol, stored in settings, fired once with tauri-plugin-notification."
+    },
+    {
+      "title": "Drag to reorder symbols in the settings chip list",
+      "milestone": "v1.2 — Ticker",
+      "labels": ["ui", "good first issue"],
+      "body": "Pointer and keyboard reordering (Alt+←/→) in `settings-form.ts`; the ticker shows rows in this order."
+    },
+    {
+      "title": "Sign the Windows installers",
+      "milestone": "v2.0 — Trusted installers",
+      "labels": ["release"],
+      "body": "Azure Trusted Signing in release.yml via `signCommand`; document the SmartScreen change in the README."
+    },
+    {
+      "title": "Notarise the macOS build",
+      "milestone": "v2.0 — Trusted installers",
+      "labels": ["release"],
+      "body": "Apple Developer ID, `APPLE_*` secrets for tauri-action, stapled ticket."
+    },
+    {
+      "title": "Auto-update with signed manifests",
+      "milestone": "v2.0 — Trusted installers",
+      "labels": ["release", "native"],
+      "body": "tauri-plugin-updater, `latest.json` produced by tauri-action, update check on start and from the tray."
+    }
+  ]
+}
