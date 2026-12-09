@@ -66,7 +66,7 @@ export function renderSettingsForm(): string {
         <div class="field"><span class="row-label" id="sym-label">Symbols <span class="hint" data-count></span></span>
           <div class="chips" aria-labelledby="sym-label"><span class="chip-list"></span>
             <input class="chip-input" type="text" placeholder="Add, e.g. XRP" aria-label="Add symbol" autocomplete="off" spellcheck="false" />
-            <button type="button" class="icon-btn sm" data-act="add-symbol" aria-label="Add symbol">${icon("plus")}</button></div>
+            <button type="button" class="icon-btn sm" data-act="add-symbol" aria-label="Add this symbol">${icon("plus")}</button></div>
           <span class="err" data-err="ticker.symbols"></span></div>
       </section>
       <p class="about" data-about></p>
