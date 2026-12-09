@@ -4,7 +4,7 @@ import { binanceUrl, bybitSubscribe, History, parseBinance, parseBybit, sparkPat
 describe("binance", () => {
   it("builds a combined stream URL", () => {
     expect(binanceUrl(["BTCUSDT", "ETHUSDT"])).toBe(
-      "wss://fstream.binance.com/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker",
+      "wss://fstream.binance.com/market/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker",
     );
   });
   it("parses miniTicker and computes 24 h change", () => {

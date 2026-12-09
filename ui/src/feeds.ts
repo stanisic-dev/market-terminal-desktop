@@ -13,7 +13,8 @@ export interface Quote {
   ts: number;
 }
 
-export const BINANCE_WS = "wss://fstream.binance.com/stream";
+// USD-M market streams moved to /market; the legacy /stream path still accepts the socket but stays silent.
+export const BINANCE_WS = "wss://fstream.binance.com/market/stream";
 export const BYBIT_WS = "wss://stream.bybit.com/v5/public/linear";
 
 export function binanceUrl(symbols: string[]): string {
