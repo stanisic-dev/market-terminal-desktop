@@ -1,0 +1,22 @@
+name: Feature request
+description: A new desktop feature, setting or ticker option
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The situation where the app gets in your way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How it could work
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: It needs no exchange account or API key (the app is read-only by design)
+          required: true

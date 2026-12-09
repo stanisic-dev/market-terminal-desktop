@@ -1,0 +1,36 @@
+name: Bug report
+description: The window, tray, reconnect, settings or ticker misbehaves
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Turn Wi-Fi off\n2. Wait for the offline card\n3. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, macOS, Linux (AppImage), Linux (deb), other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings → the line at the bottom of the dialog.
+      placeholder: market-terminal-desktop 1.0.0 · Tauri 2.x · windows
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings file (optional)
+      description: "settings.json from the app data folder (Windows: %APPDATA%\\dev.stanisic.market-terminal-desktop). It holds no secrets."

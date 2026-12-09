@@ -1,0 +1,132 @@
+name: Release
+
+# Runs on a version tag (v1.2.3) or by hand from the Actions tab ("Run workflow").
+# A manual run on a branch builds every installer and uploads them as workflow artifacts only;
+# a tag run also creates a draft GitHub Release with the installers and SHA256SUMS.txt.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Which platforms to build"
+        type: choice
+        options: [all, windows]
+        default: all
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build · ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: ""
+          - name: linux
+            os: ubuntu-22.04
+            args: ""
+          - name: macos
+            os: macos-latest
+            args: "--target universal-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Skip non-Windows platforms when asked
+        id: gate
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.platforms }}" = "windows" ] && [ "${{ matrix.name }}" != "windows" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip != 'true'
+      - name: Linux web view dependencies
+        if: steps.gate.outputs.skip != 'true' && runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        if: steps.gate.outputs.skip != 'true'
+      - run: npm ci
+        if: steps.gate.outputs.skip != 'true'
+      - name: Build installers (and attach them to a draft release on tags)
+        if: steps.gate.outputs.skip != 'true'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+          releaseName: "market-terminal-desktop ${{ github.ref_name }}"
+          releaseBody: "See CHANGELOG.md. Installers are not code-signed yet: check SHA256SUMS.txt before running them."
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+      - name: Collect installers
+        if: steps.gate.outputs.skip != 'true'
+        shell: bash
+        run: |
+          mkdir -p dist-installers
+          find target -path '*/release/bundle/*' -type f \
+            \( -name '*.exe' -o -name '*.msi' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) \
+            -exec cp {} dist-installers/ \;
+          ls -la dist-installers
+      - name: Screenshot of the running app (Windows)
+        if: steps.gate.outputs.skip != 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem target/release/market-terminal-desktop.exe
+          Start-Process $exe.FullName
+          Start-Sleep -Seconds 15
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("dist-installers/windows-screenshot.png")
+          Stop-Process -Name market-terminal-desktop -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          name: installers-${{ matrix.name }}
+          path: dist-installers/
+          retention-days: 14
+
+  checksums:
+    name: SHA256SUMS
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+      - name: Compute checksums
+        run: |
+          cd installers
+          rm -f windows-screenshot.png
+          sha256sum * | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: installers/SHA256SUMS.txt
+      - name: Attach to the draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" installers/SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
