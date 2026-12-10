@@ -57,8 +57,7 @@ fn short_transport_error(t: &ureq::Transport) -> String {
         Dns => "host not found".into(),
         ConnectionFailed => "connection refused".into(),
         Io => {
-            let msg = t.to_string();
-            if msg.to_ascii_lowercase().contains("timed out") {
+            if is_timeout(t) {
                 "timed out".into()
             } else {
                 "network error".into()
@@ -68,6 +67,24 @@ fn short_transport_error(t: &ureq::Transport) -> String {
         TooManyRedirects => "too many redirects".into(),
         _ => "network error".into(),
     }
+}
+
+/// A read/connect timeout, judged by the `io::ErrorKind` underneath rather than the message:
+/// Windows reports WSAETIMEDOUT as "A connection attempt failed because the connected party did
+/// not properly respond…", which never contains the words "timed out".
+fn is_timeout(t: &ureq::Transport) -> bool {
+    use std::error::Error as _;
+    use std::io::ErrorKind;
+    let mut src = t.source();
+    while let Some(e) = src {
+        if let Some(io) = e.downcast_ref::<std::io::Error>() {
+            if matches!(io.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock) {
+                return true;
+            }
+        }
+        src = e.source();
+    }
+    t.to_string().to_ascii_lowercase().contains("timed out")
 }
 
 #[cfg(test)]

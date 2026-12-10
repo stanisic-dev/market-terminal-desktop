@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  English installer strings with the Central European code page (1250).
+  The default en-US locale uses 1252, which has no "ć", so light.exe rejected
+  the publisher and copyright ("Stanišić"). Tauri fills in every string that is
+  not set here with its own English defaults.
+-->
+<WixLocalization Culture="en-us" Codepage="1250" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+<String Id="TauriCodepage">1250</String>
+</WixLocalization>
