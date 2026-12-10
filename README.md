@@ -1,18 +1,37 @@
+<!-- market-terminal-desktop · README styled per stanisic-dev README-STYLE.md -->
+<p align="center">
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
+      <img alt="market-terminal-desktop — Native desktop shell for market-terminal" src="docs/media/banner-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/stanisic-dev/market-terminal-desktop/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop/releases"><img alt="Release" src="https://img.shields.io/github/v/release/stanisic-dev/market-terminal-desktop?style=flat-square&color=ff8a3d"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop"><img alt="Rust" src="https://img.shields.io/badge/language-Rust-b7410e?style=flat-square&logo=rust&logoColor=white"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop"><img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop"><img alt="Platforms" src="https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-installers-555?style=flat-square"></a>
+</p>
+
 # market-terminal-desktop
 
-[![CI](https://github.com/stanisic-dev/market-terminal-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/stanisic-dev/market-terminal-desktop/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/stanisic-dev/market-terminal-desktop)](https://github.com/stanisic-dev/market-terminal-desktop/releases)
-![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Rust](https://img.shields.io/badge/Rust-stable-b7410e)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Platforms](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-installers-555)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+**Native desktop shell for market-terminal**
 
 A native desktop app for my [market-terminal](https://github.com/stanisic-dev/market-terminal): the live order-book
 heatmap, footprint and DOM in its own window, with a **tray icon**, **automatic reconnect** when the network drops,
 **settings saved on disk** and an **always-on-top mini price ticker** you can keep in a corner while you work in
 something else. Built with Tauri 2 — a Rust process and the system web view — so the Windows installer is a few
 megabytes, not a bundled browser.
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/market-terminal-desktop/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/%E2%AC%87%20%20Download-latest%20release-ff5a1f?style=for-the-badge"></a>
+</p>
 
 ![market-terminal-desktop — terminal in replay mode with the mini ticker on top (Linux build, recorded under Xvfb)](docs/media/hero.gif)
 
@@ -145,6 +164,38 @@ gh workflow run release.yml --ref main -f platforms=windows
 gh run watch && gh run download --name installers-windows
 ```
 
+## Project structure
+
+```text
+Cargo.lock
+Cargo.toml
+crates/mtd-core/
+e2e/fake-tauri.ts
+e2e/responsive.spec.ts
+e2e/shell.spec.ts
+e2e/ticker.spec.ts
+package.json
+playwright.config.ts
+rustfmt.toml
+src-tauri/Cargo.toml
+src-tauri/build.rs
+src-tauri/capabilities/
+src-tauri/icons/
+src-tauri/src/
+src-tauri/tauri.conf.json
+src-tauri/wix/
+tools/app-icon.svg
+ui/index.html
+ui/package.json
+ui/public/
+ui/src/
+ui/test/
+ui/ticker.html
+ui/tsconfig.json
+ui/vite.config.ts
+vitest.config.ts
+```
+
 ## Limits
 
 - Offline means offline: the app does not bundle a copy of the terminal yet (on the roadmap).
@@ -152,6 +203,21 @@ gh run watch && gh run download --name installers-windows
 - On Linux the tray needs an AppIndicator-compatible panel (most desktops; GNOME needs the AppIndicator extension).
 - Rendering uses the system web view: WebView2, WKWebView or WebKitGTK. market-terminal targets all three.
 
+## Roadmap
+
+What is planned next is in [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome. Please keep changes small and run the tests before opening a PR; a bug report with a failing input is the most useful thing you can send me.
+
 ## License
 
 MIT © Stanišić (stanisic-dev)
+
+---
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev"><img alt="stanisic-dev" src="docs/media/banner-mark.svg" width="28" height="28"></a><br>
+  <sub>Part of the <a href="https://github.com/stanisic-dev"><b>stanisic-dev</b></a> portfolio · built by Stanišić in Belgrade · <a href="mailto:stanisic.dev@gmail.com">stanisic.dev@gmail.com</a></sub>
+</p>
