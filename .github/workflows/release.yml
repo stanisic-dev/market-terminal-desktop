@@ -83,7 +83,7 @@ jobs:
           mkdir -p dist-installers
           find target -path '*/release/bundle/*' -type f \
             \( -name '*.exe' -o -name '*.msi' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) \
-            -exec cp {} dist-installers/ \;
+            ! -name 'linuxdeploy*' -exec cp {} dist-installers/ \;
           ls -la dist-installers
       - name: Screenshot of the running app (Windows)
         if: steps.gate.outputs.skip != 'true' && runner.os == 'Windows'
@@ -117,7 +117,16 @@ jobs:
           path: installers
           merge-multiple: true
       - name: Compute checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            # Hash exactly what the release carries, under the names it carries them
+            # (tauri-action uploads "Market Terminal_…" as "Market.Terminal_…").
+            rm -rf installers && mkdir installers
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir installers
+            rm -f installers/SHA256SUMS.txt
+          fi
           cd installers
           rm -f windows-screenshot.png
           sha256sum * | tee SHA256SUMS.txt
